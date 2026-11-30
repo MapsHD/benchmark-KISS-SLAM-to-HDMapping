@@ -13,9 +13,11 @@
 #   ./docker_session_run-kiss-slam.sh <input.bag | ros2_bag_dir> <output_dir>
 #
 # Environment variables:
-#   CONFIG_FILE         - KISS-SLAM parameter file on the host (default: none =
-#                         the author's defaults, see `kiss_slam_dump_config`)
-#   TOPIC               - PointCloud2 topic in the bag (default: /livox/pointcloud)
+#   CONFIG_FILE         - KISS-SLAM parameter file on the host (default: this repo's
+#                         overlay/config/canonical.yaml, the author's defaults with the
+#                         canonical sensor ranges; empty = the author's defaults, see
+#                         `kiss_slam_dump_config`)
+#   TOPIC               - PointCloud2 topic in the bag (default: /lidar/pointcloud)
 #   VIS                 - 1 = KISS-SLAM's Open3D viewer (default: 1; auto-off without DISPLAY)
 #   LIBGL_SW            - 1 = always Mesa software rendering for the viewer
 #                         (default: 0 = the GPU when one is found, see below)
@@ -31,8 +33,9 @@ DATASET_CONTAINER_DIR='/kiss_ws/dataset'
 OUTPUT_CONTAINER='/output'
 CONFIG_MOUNT_CONTAINER='/kiss_ws/config/kiss_slam.yaml'
 
-CONFIG_FILE="${CONFIG_FILE:-}"
-TOPIC="${TOPIC:-/livox/pointcloud}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_FILE="${CONFIG_FILE-$SCRIPT_DIR/overlay/config/canonical.yaml}"
+TOPIC="${TOPIC:-/lidar/pointcloud}"
 VIS="${VIS:-1}"
 POINT_SKIP="${POINT_SKIP:-1}"
 CONVERT_RESULTS_DIR="${CONVERT_RESULTS_DIR:-}"
@@ -49,8 +52,8 @@ usage() {
   echo "If no arguments are provided, a GUI file selector will be used."
   echo
   echo "Environment variables:"
-  echo "  CONFIG_FILE - KISS-SLAM parameter file on the host  (default: the author defaults)"
-  echo "  TOPIC       - PointCloud2 topic                      (default: /livox/pointcloud)"
+  echo "  CONFIG_FILE - KISS-SLAM parameter file on the host  (default: overlay/config/canonical.yaml)"
+  echo "  TOPIC       - PointCloud2 topic                      (default: /lidar/pointcloud)"
   echo "  VIS         - 1/0, KISS-SLAM's Open3D live viewer    (default: 1)"
   echo "  LIBGL_SW    - 1 = viewer always on the CPU           (default: 0 = GPU if found)"
   echo "  POINT_SKIP  - converter keeps every Nth point        (default: 1)"
